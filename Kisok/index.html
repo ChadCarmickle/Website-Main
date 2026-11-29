@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Board Display</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="maps.css">
+
   </head>
 <body onload="showProjectAlert()">
 
@@ -109,6 +111,50 @@
       
   <h2 id="modal-title">Title2</h2>
   <img id="modal-image" class="hidden" alt="">
+
+    <!-- Interactive Campus Map -->
+  <div id="map-view" class="map-view hidden">
+
+  <div class="map-stage">
+      <div class="map-canvas">
+
+          <img id="campus-map-image"
+              src="assets/map_1.png"
+              alt="Pfau Hall First Floor Map">
+
+          <!-- Directional arrow overlay -->
+          <svg id="map-overlay"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none">
+          </svg>
+
+          <!-- Location markers -->
+          <div id="map-marker-layer"></div>
+
+      </div>
+  </div>
+
+    <!-- Right-side location menu -->
+    <div class="map-sidebar">
+      <h3>Locations</h3>
+
+      <div id="map-location-list"></div>
+
+      <div class="map-selected-box">
+        <h4 id="map-selected-title">Select a location</h4>
+
+        <p id="map-selected-text">
+          Select a destination to view its location.
+        </p>
+
+        <button id="map-action-btn"
+                class="modal-close hidden">
+          Open Related Page
+        </button>
+      </div>
+    </div>
+
+  </div>
 
   <p id="modal-content"></p>
 
@@ -224,10 +270,16 @@
   <script src="analytics.js" defer></script>
 
   <!-- Data: field/program/resource content, must load before script.js -->
-<script src="resources.js" defer></script>
+  <script src="resources.js" defer></script>
 
   <!-- Scripts that perform basic functionality -->
   <script src="script.js" defer></script>
+
+  <!-- Hallway routing and pathfinding -->
+  <script src="mapRouting.js" defer></script>
+
+  <!-- Interactive campus map functionality -->
+  <script src="maps.js" defer></script>
 
   <!-- Scripts for slideshow functionality -->
   <script src="slideshow.js" defer></script>

@@ -602,6 +602,8 @@ function closeModal(reason = "manual") {
 
     // Reset modal visibility and controls
     modalOverlay.classList.add("hidden");
+    document.getElementById("map-view").classList.add("hidden");
+
     mapControls.classList.add("hidden");
     resourceControls.classList.add("hidden");
     programControls.classList.add("hidden");
@@ -674,16 +676,26 @@ function showResource() {
   });
 }
 
-function showMap() {
-  modalImage.src = maps[currentMap].image;
-  modalTitle.textContent = maps[currentMap].title;
-  modalImage.classList.remove("hidden");
+  function showMap() {
+    const mapView = document.getElementById("map-view");
+    const isPfauHall = currentMap === 0;
 
-  window.analytics.logEvent("map_view", {
-    index: currentMap,
-    title: maps[currentMap].title
-  });
-}
+    modalTitle.textContent = maps[currentMap].title;
+
+    // Display the interactive Pfau Hall map
+    mapView.classList.toggle("hidden", !isPfauHall);
+
+    // Preserve the original Ogle Hall map
+    modalImage.src = maps[currentMap].image;
+    modalImage.classList.toggle("hidden", isPfauHall);
+
+    window.analytics.logEvent("map_view", {
+        index: currentMap,
+        title: maps[currentMap].title
+    });
+  }
+
+
 /* =========================================================
    9. NAVIGATION CONTROLS
    ========================================================= */
