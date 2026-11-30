@@ -71,6 +71,16 @@ const Announcements = [
    2. Campus Resources: 
    ========================================================= */
 const CampusResources = [
+
+  {
+    label: "Admissions", 
+    title: "Admissions at Ivy Tech",
+    content: "Welcome to Ivy Tech! Our admissions team is here to help you navigate the application process and find the right program for you. <br><br> <strong> Hours of Operation </strong> <br> Monday, Wednesday, Thursday: 8 am to 5 pm <br> Tuesday: 8 am to 6 pm <br> Friday: 7:30 am to 4 pm <br> <br> <strong> Contact Us</strong> <br> Email: sl-admissions@ivytech.edu <br> Phone: (812) 947-7843 <br> Location: Pfau Hall - G6 <br> <br> For more information, scan the QR code!",
+    image: "assets/CampusResources/Admissions.png",
+    video: null,
+    qr: null,
+  },
+
   {
     label: "Academic Advising", 
     title: "Academic Advising at Ivy Tech",
@@ -127,14 +137,6 @@ const CampusResources = [
     video: null,
     qr: "assets/QR-Codes/CampusResources/QR_FinancialAid.jpg",
   },
-  {
-    label: "Career Link", 
-    title: "Ivy+ Career Link",
-    content: "Career Link is a team that provides transformative career development services for Ivy Tech students and alumni as well as a variety of talent connection opportunities and employee training for employers. <br><br> <strong> The Career Link Team can help you with :</strong> <br>•  Personalized career coaching <br>• Student work-and-learn experiences <br> • Finding a job <br> • Creating a Career Development Portfolio <br><br> <strong> Hours of Operation </strong> <br> Monday to Thursday: 8 am to 5 pm <br> Friday: 7:30 am to 4 pm <br> <br> <strong> Contact Us</strong>  <br> Email:  shammond25@ivytech.edu OR tcamplit@ivytech.edu <br> Phone: (930) 228-3653 <br> Location: Pfau Hall <br> ",
-    image: "assets/CampusResources/CareerLink.png",
-    video: null,
-    qr: "assets/QR-Codes/CampusResources/QR_CareerLink.png",
-  },  
 {
     label: "More Resources",
     title: "More Resources",
@@ -151,11 +153,16 @@ const CampusResources = [
    ADDITIONAL STUDENT SERVICES
    ========================================================= */
 
-/* =========================================================
-   ADDITIONAL STUDENT SERVICES
-   ========================================================= */
-
 const MoreResources = [
+
+    {
+      label: "Career Link", 
+      title: "Ivy+ Career Link",
+      content: "Career Link is a team that provides transformative career development services for Ivy Tech students and alumni as well as a variety of talent connection opportunities and employee training for employers. <br><br> <strong> The Career Link Team can help you with :</strong> <br>•  Personalized career coaching <br>• Student work-and-learn experiences <br> • Finding a job <br> • Creating a Career Development Portfolio <br><br> <strong> Hours of Operation </strong> <br> Monday to Thursday: 8 am to 5 pm <br> Friday: 7:30 am to 4 pm <br> <br> <strong> Contact Us</strong>  <br> Email:  shammond25@ivytech.edu OR tcamplit@ivytech.edu <br> Phone: (930) 228-3653 <br> Location: Pfau Hall <br> ",
+      image: "assets/CampusResources/CareerLink.png",
+      video: null,
+      qr: "assets/QR-Codes/CampusResources/QR_CareerLink.png",
+    },  
     {
         label: "Student Life",
         title: "Get Involved with Student Life",

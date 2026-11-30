@@ -4,39 +4,7 @@
 
 // Image paths for courses (Software Dev, Cybersecurity, Networking, etc.) 
 const courseImages = [
-  "courses/IvyTechCourseInfo_1.webp",
-  "courses/IvyTechCourseInfo_2.webp",
-  "courses/IvyTechCourseInfo_3.webp",
-  "courses/IvyTechCourseInfo_4.webp",
-  "courses/IvyTechCourseInfo_5.webp",
-  "courses/IvyTechCourseInfo_6.webp",
-  "courses/IvyTechCourseInfo_7.webp",
-  "courses/IvyTechCourseInfo_8.webp",
-  "courses/IvyTechCourseInfo_9.webp",
-  "courses/IvyTechCourseInfo_10.webp",
-  "courses/IvyTechCourseInfo_11.webp",
-  "courses/IvyTechCourseInfo_12.webp",
-  "courses/IvyTechCourseInfo_13.webp",
-  "courses/IvyTechCourseInfo_14.webp",
-  "courses/IvyTechCourseInfo_15.webp",
-  "courses/IvyTechCourseInfo_16.webp",
-  "courses/IvyTechCourseInfo_17.webp",
-  "courses/IvyTechCourseInfo_18.webp",
-  "courses/IvyTechCourseInfo_19.webp",
-  "courses/IvyTechCourseInfo_20.webp",
-  "courses/IvyTechCourseInfo_21.webp",
-  "courses/IvyTechCourseInfo_22.webp",
-  "courses/IvyTechCourseInfo_23.webp",
-  "courses/IvyTechCourseInfo_24.webp",
-  "courses/IvyTechCourseInfo_25.webp",
-  "courses/IvyTechCourseInfo_26.webp",
-  "courses/IvyTechCourseInfo_27.webp",
-  "courses/IvyTechCourseInfo_28.webp",
-  "courses/IvyTechCourseInfo_29.webp",
-  "courses/IvyTechCourseInfo_30.webp",
-  "courses/IvyTechCourseInfo_31.webp",
-  "courses/IvyTechCourseInfo_32.webp",
-  "courses/IvyTechCourseInfo_33.webp"
+  "courses/IvyTechCourseInfo_1.png"
 ];
 
 // Event paths for events (Open House, Career Fair, etc.)
@@ -46,13 +14,21 @@ const eventImages = [
   "events/event_3.png",
   "events/event_4.png",
   "events/event_5.png",
-  "events/event_6.png"
+  "events/event_6.png",
+  "events/event_7.png",
+  "events/event_8.png",
+  "events/event_9.png",
+  "events/event_10.png",
+  "events/event_11.png",
+  "events/event_12.png",
+
 ]
 
 const departmentVideos = [
   "videos/video_2.mp4",
   "videos/video_3.mp4", 
   "videos/video_4.mp4"
+  
 ];
 
 
@@ -90,16 +66,15 @@ let isPlaying = true;
 
 // Cancels the video if prev or next is clicked. 
 function cancelActiveVideo() {
-  if (!currentVideoEl) return;
+    const video = currentVideoEl;
+    if (!video) return;
 
-  currentVideoEl.pause();
-  currentVideoEl.remove();          // removes from DOM
-  currentVideoEl = null;
+    currentVideoEl = null;
 
-  // Make sure autoplay can resume later
-  if (isPlaying) {
-    // nothing extra needed – startAutoPlay() will be called by the callers
-  }
+    video.pause();
+    video.remove();
+    video.removeAttribute("src");
+    video.load();
 }
 
 // Build the interleaved slideshow array
@@ -138,35 +113,54 @@ function buildInterleavedSlideshow() {
 
 
 let fadeTimeout = null;
-const GAP_DURATION = 500;    // Adjusts the transition gap between slides. The speeds in MS. 
+let transitionVersion = 0;
+const GAP_DURATION = 500;
 
-function showSlide(index) {
-  const slides = slideshowEl.querySelectorAll("img");
-  if (slides.length === 0) return;
+function cancelSlideTransition() {
+    transitionVersion++;
 
-  if (fadeTimeout) clearTimeout(fadeTimeout);
-
-  const previousSlide = currentSlide;
-  currentSlide = (index + slides.length) % slides.length;
-
-  // Fade out current slide
-  slides[previousSlide].classList.remove("active");
-
-  fadeTimeout = setTimeout(() => {
-    const nextImg = slides[currentSlide];
-
-    // Force the browser to register opacity:0 before we animate to 1
-    nextImg.classList.remove("active"); // just in case
-    void nextImg.offsetWidth;           // force reflow
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        nextImg.classList.add("active");
-      });
-    });
-  }, GAP_DURATION);
+    if (fadeTimeout !== null) {
+        clearTimeout(fadeTimeout);
+        fadeTimeout = null;
+    }
 }
 
+function showSlide(index) {
+const slides = slideshowEl.querySelectorAll("img");
+    if (slides.length === 0) return;
+
+    cancelSlideTransition();
+    cancelActiveVideo();
+
+    currentSlide = ((index % slides.length)
+        + slides.length) % slides.length;
+
+    const nextImg = slides[currentSlide];
+    const version = transitionVersion;
+
+    slides.forEach(img => {
+        img.classList.remove("active");
+    });
+
+    fadeTimeout = setTimeout(() => {
+
+        if (version !== transitionVersion || currentVideoEl) return;
+
+        fadeTimeout = null;
+
+        slides.forEach(img => {
+            img.classList.remove("active");
+            img.style.visibility = "hidden";
+        });
+
+        nextImg.style.visibility = "visible";
+
+        void nextImg.offsetWidth;
+
+        nextImg.classList.add("active");
+
+    }, GAP_DURATION);
+}
 
 
 function showNextSlide() {
@@ -174,49 +168,96 @@ function showNextSlide() {
 }
 
 function startAutoPlay() {
-  if (slideshowInterval) clearInterval(slideshowInterval);
-  slideshowInterval = setInterval(autoAdvance, SLIDE_INTERVAL_MS);
+    stopAutoPlay();
+
+    if (!isPlaying || currentVideoEl) return;
+
+    slideshowInterval = setInterval(
+        autoAdvance,
+        SLIDE_INTERVAL_MS
+    );
 }
 
 // Called only by the unattended autoplay timer (never by manual next/prev/swipe).
 // If a video is queued and waiting, this is its moment to play; otherwise just
 // advance to the next image like normal.
 function autoAdvance() {
-  if (videoQueue.length > 0) {
-    const nextVideo = videoQueue.shift();
-    insertAndShowVideo(nextVideo);
-    return;
-  }
-  showNextSlide();
+    if (!isPlaying || currentVideoEl) return;
+
+    if (videoQueue.length > 0) {
+        insertAndShowVideo(videoQueue.shift());
+        return;
+    }
+
+    showNextSlide();
+}
+function finishActiveVideo(video) {
+    if (currentVideoEl !== video) return;
+
+    cancelActiveVideo();
+    showNextSlide();
+
+    if (isPlaying) startAutoPlay();
+}
+
+function resumeActiveVideo() {
+    const video = currentVideoEl;
+    if (!video) return;
+
+    video.play().catch(error => {
+        if (
+            currentVideoEl !== video ||
+            !isPlaying ||
+            error.name === "AbortError"
+        ) return;
+
+        console.warn("[Slideshow] Video playback failed:", error);
+
+        finishActiveVideo(video);
+    });
 }
 
 function insertAndShowVideo(src) {
-  stopAutoPlay(); // pause the normal image rotation while the video plays
+    stopAutoPlay();
+    cancelSlideTransition();
+    cancelActiveVideo();
 
-  const slides = slideshowEl.querySelectorAll("img, video");
-  if (slides[currentSlide]) slides[currentSlide].classList.remove("active");
+    // Completely hide all slideshow images
+    slideshowEl.querySelectorAll("img").forEach(img => {
+        img.classList.remove("active");
+        img.style.visibility = "hidden";
+    });
 
-  const videoEl = document.createElement("video");
-  videoEl.src = src;
-  videoEl.autoplay = true;
-  videoEl.muted = true;       // start muted — this is always allowed to autoplay
-  videoEl.playsInline = true;
-  videoEl.classList.add("active");
+    const videoEl = document.createElement("video");
 
-  currentVideoEl = videoEl;
+    videoEl.src = src;
+    videoEl.autoplay = true;
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    videoEl.classList.add("active");
 
-  videoEl.addEventListener("playing", () => {
-    videoEl.muted = false;    // unmute the instant it's actually playing
-  }, { once: true });
+    currentVideoEl = videoEl;
 
-  videoEl.addEventListener("ended", () => {
-    videoEl.remove();
-    currentVideoEl = null;
-    if (isPlaying) startAutoPlay();
-    showNextSlide();
-  });
+    videoEl.addEventListener("playing", () => {
+        if (currentVideoEl === videoEl) {
+            videoEl.muted = false;
+        }
+    }, { once: true });
 
-  slideshowEl.appendChild(videoEl);
+    videoEl.addEventListener("ended", () => {
+        finishActiveVideo(videoEl);
+    });
+
+    videoEl.addEventListener("error", () => {
+        if (currentVideoEl !== videoEl) return;
+
+        console.warn("[Slideshow] Unable to load video:", src);
+
+        finishActiveVideo(videoEl);
+    });
+
+    slideshowEl.appendChild(videoEl);
+    resumeActiveVideo();
 }
 
 // Schedules a video to play — it's added to the queue and will only be
@@ -308,7 +349,7 @@ resumeTimeout = setTimeout(() => {
       toggleBtn.childNodes[0].textContent = "❚❚";// update icon only, keep the countdown span intact
     }
     if (currentVideoEl) {
-      currentVideoEl.play(); // resume the video that was paused, rather than restarting image autoplay
+      resumeActiveVideo();// resume the video that was paused, rather than restarting image autoplay
     } else {
       startAutoPlay();
     }
@@ -389,7 +430,7 @@ toggleBtn.addEventListener("click", () => {
     toggleBtn.childNodes[0].textContent = "❚❚ ";
     showSlideshowNotification("Slideshow resumed");
     if (currentVideoEl) {
-      currentVideoEl.play(); // resume the paused video
+      resumeActiveVideo(); // resume the paused video
     } else {
       cancelActiveVideo();
       stopAutoPlay();

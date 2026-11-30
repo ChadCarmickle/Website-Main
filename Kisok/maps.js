@@ -28,7 +28,7 @@ const MAP_LOCATIONS = [
     },
     {
         id: "reception",
-        label: "Reception",
+        label: "Admissions",
         description: "You are currently here.",
         actionType: null,
         actionTarget: null
