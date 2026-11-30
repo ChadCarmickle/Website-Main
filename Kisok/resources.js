@@ -98,7 +98,7 @@ const CampusResources = [
   { 
     label: "Tutoring", 
     title: "Ogle Commons and Sellersburg Tutoring",
-    content: "Our campus offers free tutoring and library services that will help you to succeed in your courses. <br> <br> <strong> Our Ogle Learning Commons can also help you with: </strong> <br>• Conducting research using library services <br>• Using computer and internet applications <br>• Connecting to tutoring services <br>• Navigating MyIvy, IvyLearn, and Zoom <br>• Ordering print copies of textbooks <br>• Printing, scanning, and copying papers <br>•  Connecting to Ivy Tech student services <br><br><strong> Hours of Operation</strong> <br>Monday - Thursday: 9 am - 6 pm <br>Friday: 9 am - 12 pm <br> <br> <strong> Contact Us</strong>  <br> Email: sellersburg-tutoring@ivytech.edu <br> Phone: (812) 955-5897 <br> Location: Pfau Hall - Ogle Learning Commons - G24",
+    content: "Our campus offers free tutoring and library services that will help you to succeed in your courses. <br> <br> <strong> Our Ogle Learning Commons can also help you with: </strong> <br>• Conducting research using library services <br>• Using computer and internet applications <br>• Connecting to tutoring services <br>• Navigating MyIvy, IvyLearn, and Zoom <br>• Ordering print copies of textbooks <br>• Printing, scanning, and copying papers <br>•  Connecting to Ivy Tech student services <br><br><strong> Hours of Operation</strong> <br>Monday - Thursday: 9 am - 6 pm <br>Friday: 9 am - 12 pm <br> <strong> Contact Us</strong>  <br> Email: sellersburg-tutoring@ivytech.edu <br> Phone: (812) 955-5897 <br> Location: Pfau Hall - Ogle Learning Commons - G24",
     image: "assets/CampusResources/Tutoring.png",
     video: null,
     qr: null,
@@ -106,7 +106,7 @@ const CampusResources = [
   {
     label: "IvyCares", 
     title: "IvyCares",
-    content: "Everyone needs a little help sometimes, and IvyCares is here to provide additional support to you throught your academic journey. <br><br><strong> Ivy Cares can help with: </strong> <br>• Student Emergency Aid Fund <br>• Food Access <br>• Loaner Laptops & Hotspots <br>• Transportation Resources <br>• Mental Health <br>• Childcare Vouchers  <br>• IvyAssist (Community Resources) <br><br> <strong> Hours of Operation </strong><br> Monday, Wednesday, Thursday: 8 am to 5 pm <br> Tuesday: 8 am to 6 pm <br>Friday: 9 am - 12 pm <br> <br> <strong> Contact Us</strong>  <br> Email: sellersburg-ivycares@ivytech.edu <br> Phone: (812) 955-5892 <br> Location: Pfau Hall - B18",
+    content: "Everyone needs a little help sometimes, and IvyCares is here to provide additional support to you throught your academic journey. <br><br><strong> Ivy Cares can help with: </strong> <br>• Student Emergency Aid Fund <br>• Food Access <br>• Loaner Laptops & Hotspots <br>• Transportation Resources <br>• Mental Health <br>• Childcare Vouchers  <br>• IvyAssist (Community Resources) <br><br> <strong> Hours of Operation </strong><br> Monday, Wednesday, Thursday: 8 am to 5 pm <br> Tuesday: 8 am to 6 pm <br>Friday: 9 am - 12 pm <br> <strong> Contact Us</strong>  <br> Email: sellersburg-ivycares@ivytech.edu <br> Phone: (812) 955-5892 <br> Location: Pfau Hall - B18",
     image: "assets/CampusResources/IvyCares.jpg",
     video: null,
     qr: "assets/QR-Codes/CampusResources/QR_DisabilitySupport.png",
@@ -125,7 +125,7 @@ const CampusResources = [
     content: "Financial aid is money to help pay for college or career school. <br><br> Financial aid includes: <br> • Scholarships <br> • Grants <br> • Loans <br> • Federal Work-Study <br><br> <strong> Hours of Operation </strong><br> Monday, Wednesday, Thursday: 8 am to 5 pm <br> Tuesday: 8 am to 6 pm <br>Friday: 9 am - 12 pm <br> <br> <strong> Contact Us</strong>  <br> Email: sellersburg-finaid@ivytech.edu <br> Phone: (812) 955-5820 <br> Location: Pfau Hall - A2",
     image: "assets/CampusResources/FinancialAid.jpg",
     video: null,
-    qr: "assets/QR-Codes/CampusResources/QR_FinancialAid.png",
+    qr: "assets/QR-Codes/CampusResources/QR_FinancialAid.jpg",
   },
   {
     label: "Career Link", 

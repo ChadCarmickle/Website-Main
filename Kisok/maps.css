@@ -250,3 +250,47 @@
         opacity: 1;
         z-index: 13;
     }
+
+
+    /* =========================================================
+   9. VIEW LOCATION ON MAP BUTTON
+   ========================================================= */
+
+    .view-map-btn {
+        display: block;
+        width: 75%;
+        min-height: 55px;
+        margin: 15px auto;
+
+        padding: 14px 20px;
+
+        background: linear-gradient(
+            180deg,
+            #168365,
+            #00543c
+        );
+
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+
+        font-family: inherit;
+        font-size: 2.2vw;
+        font-weight: 600;
+
+        cursor: pointer;
+        flex-shrink: 0;
+
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+
+        transition: transform 0.2s ease,
+                    background 0.2s ease;
+    }
+
+    .view-map-btn:hover {
+        background: #1f8f5f;
+    }
+
+    .view-map-btn:active {
+        transform: scale(0.97);
+    }

@@ -237,6 +237,9 @@ function showAnnouncement() {
 
     modalTitle.innerHTML = ann.title || "Announcement";
     modalContent.innerHTML = ann.content || "";
+    if (ann.label === "Library Hours") {
+    addViewMapButton("library");
+    }
 
     renderMedia(ann, "resource");
 
@@ -666,6 +669,17 @@ function showResource() {
 
     modalTitle.innerHTML = resource.title || "";
     modalContent.innerHTML = resource.content || "";
+
+    // Find the matching campus map destination
+    const mapLocation = MAP_LOCATIONS.find(location =>
+        location.actionType === "resource" &&
+        location.actionTarget === resource.label
+    );
+
+    // Only show the button for mapped locations
+    if (mapLocation) {
+        addViewMapButton(mapLocation.id);
+    }
 
   renderMedia(resource, "resource");
   highlightActiveButton(resourceJumpLinks, currentResource);

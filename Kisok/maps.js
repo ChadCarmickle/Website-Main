@@ -253,6 +253,60 @@ function initializeInteractiveMap() {
 }
 
 
+/* =========================================================
+   OPEN MAP FROM STUDENT SERVICES
+   ========================================================= */
+
+function openMapFromResource(locationId) {
+
+    const location = MAP_LOCATIONS.find(
+        item => item.id === locationId
+    );
+
+    if (!location) return;
+
+    // Close the current Student Services popup
+    closeModal("map_navigation");
+
+    // Open the interactive Pfau Hall map
+    currentModalMode = "map";
+    currentMap = 0;
+
+    modalContent.innerHTML = "";
+
+    mapControls.classList.remove("hidden");
+    generalModalControls.classList.add("hidden");
+
+    showMap();
+
+    // Automatically select the destination
+    setActiveLocation(location);
+
+    modalOverlay.classList.remove("hidden");
+
+    resetModalTimer();
+}
+
+
+/* Create a button linking a page to the map */
+
+function addViewMapButton(locationId) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "view-map-btn";
+    button.textContent = "📍 Click to view in map";
+
+    button.addEventListener("click", () => {
+        openMapFromResource(locationId);
+    });
+
+    modalContent.appendChild(button);
+}
+
+
+// Open a student service resource from the map overlay
 function openStudentServiceFromMap(resourceLabel) {
 
     const matchesResource = resource =>

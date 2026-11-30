@@ -841,16 +841,15 @@ img[src*="assets/campusResource_ITProf.png"] {
     margin-bottom: 1.5vh;
 }
 
-/* Allow the entire description to display */
 #modal-box.resource-mode #modal-content {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
 
     font-size: 2.2vw;
-    line-height: 1.4;
-    margin-bottom: 2vh;
+    line-height: 1.25;
+    margin-bottom: 1vh;
     min-height: 0;
     overflow-y: auto;
 }
@@ -871,8 +870,8 @@ img[src*="assets/campusResource_ITProf.png"] {
 #modal-box.resource-mode #resource-video {
     display: block;
     width: 100%;
-    height: 26vh;
-    max-height: 26vh;
+    height: 20vh;
+    max-height: 20vh;
 
     object-fit: cover;
     object-position: center;
@@ -888,4 +887,9 @@ img[src*="assets/campusResource_ITProf.png"] {
 
 #modal-box.resource-mode .resource-arrow-row {
     margin-top: 1.5vh;
+}
+
+/* Financial Aid - prevent head from being cropped */
+#modal-box.resource-mode #resource-image[src*="FinancialAid."] {
+    object-position: center top;
 }
