@@ -27,12 +27,12 @@ const ACTION_CATEGORIES = {
   slideshow_prev:    "Slideshow",
   slideshow_toggle:  "Slideshow",
   swipe:             "Slideshow",
-  announcement_view: "Announcements",
   resource_view:     "Campus Resources",
   map_view:          "Map",
   program_view:      "Programs",
   program_back:      "Programs",
-  modal_close:       "Exit pop-up"
+  modal_close:       "Exit pop-up",
+  faq_view: "FAQ",
 };
 
 

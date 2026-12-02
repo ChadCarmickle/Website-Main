@@ -1,296 +1,277 @@
-    /* =========================================================
-    1. INTERACTIVE MAP LAYOUT
-    ========================================================= */
-
-    #map-view {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
-        gap: 15px;
-        width: 100%;
-        margin: 15px 0;
-    }
-
-    #map-view.hidden {
-        display: none;
-    }
-
-
-    /* =========================================================
-    2. FLOOR PLAN
-    ========================================================= */
-
-    .map-stage {
-        position: relative;
-        width: 100%;
-        min-width: 0;
-        aspect-ratio: 1.19;
-        background: white;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .map-canvas {
-        position: absolute;
-        width: 157.48%;
-        left: -29.92%;
-        top: -9.33%;
-    }
-
-    #campus-map-image {
-        width: 100%;
-        height: auto;
-        display: block;
-        object-fit: contain;
-    }
-
-
-    /* =========================================================
-    3. MAP OVERLAYS
-    ========================================================= */
-
-    #map-overlay,
-    #map-marker-layer {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-    }
-
-
-    /* =========================================================
-    4. LOCATION MARKERS
-    ========================================================= */
-
-    .map-pin {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #ff6a00;
-        border: 3px solid white;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
-        pointer-events: auto;
-        cursor: pointer;
-    }
-
-    .map-pin.active {
-        background: #166e56;
-        transform: translate(-50%, -50%) scale(1.15);
-    }
-
-
-    /* You Are Here marker */
-
-    .map-pin.you-are-here {
-        width: 24px;
-        height: 24px;
-        background: #dc2626;
-        z-index: 10;
-        pointer-events: none;
-
-        animation: reception-pulse 2s infinite;
-    }
-
-    @keyframes reception-pulse {
-        0%, 100% {
-            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6);
-        }
-
-        50% {
-            box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
-        }
-    }
-
-
-    /* Location labels */
-
-    .map-label {
-        position: absolute;
-        transform: translate(-50%, -125%);
-        background: rgba(0, 0, 0, 0.75);
-        color: white;
-        padding: 4px 8px;
-        border-radius: 8px;
-        font-size: 0.9rem;
-        white-space: nowrap;
-        pointer-events: none;
-    }
-
-    .map-pin.you-are-here + .map-label {
-        background: #dc2626;
-        z-index: 11;
-    }
-
-
-    /* =========================================================
-    5. LOCATION SIDEBAR
-    ========================================================= */
-
-    .map-sidebar {
-        width: 100%;
-        min-width: 0;
-        background: #111827;
-        border-radius: 12px;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    #map-location-list {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .map-location-btn {
-        width: 100%;
-        min-height: 42px;
-
-        background: #1f8f5f;
-        color: white;
-
-        border: none;
-        border-radius: 10px;
-
-        padding: 10px;
-
-        font-size: 2vw;
-        font-weight: 600;
-        text-align: center;
-
-        cursor: pointer;
-
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
-    }
-
-    .map-location-btn.active {
-        background: #fa5903;
-    }
-
-
-    /* =========================================================
-    6. SELECTED LOCATION INFORMATION
-    ========================================================= */
-
-    .map-selected-box {
-        margin-top: 5px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-        padding: 14px;
-    }
-
-    #map-action-btn {
-        margin-top: 10px;
-        width: 100%;
-    }
-
-
-    /* =========================================================
-    7. ANIMATED DIRECTIONAL ROUTES
-    ========================================================= */
-
-    .animated-map-route {
-        animation: routeFlow 0.4s linear infinite;
-    }
-
-    @keyframes routeFlow {
-        from {
-            stroke-dashoffset: 0;
-        }
-
-        to {
-            stroke-dashoffset: -1.95;
-        }
-    }
-
-    /* Accessibility support */
-    @media (prefers-reduced-motion: reduce) {
-        .animated-map-route {
-            animation: none;
-        }
-    }
-
-    /* =========================================================
-    8. SELECTED DESTINATION FOCUS
-    ========================================================= */
-
-    /* Smooth marker and label transitions */
-    .map-pin,
-    .map-label {
-        transition: opacity 0.25s ease,
-                    background-color 0.25s ease;
-    }
-
-    /* Gray out unselected map markers */
-    #map-view:has(.map-location-btn.active)
-    .map-pin:not(.active):not(.you-are-here) {
-        background: #808080;
-        opacity: 0.4;
-    }
-
-    /* Gray out unselected map labels */
-    #map-view:has(.map-location-btn.active)
-    .map-pin:not(.active):not(.you-are-here) + .map-label {
-        background: #606060;
-        opacity: 0.3;
-    }
-
-    /* Emphasize the selected destination */
-    .map-pin.active:not(.you-are-here) {
-        z-index: 12;
-    }
-
-    .map-pin.active:not(.you-are-here) + .map-label {
-        background: #166e56;
-        font-weight: 700;
-        opacity: 1;
-        z-index: 13;
-    }
-
-
-    /* =========================================================
-   9. VIEW LOCATION ON MAP BUTTON
-   ========================================================= */
-
-    .view-map-btn {
-        display: block;
-        width: 75%;
-        min-height: 55px;
-        margin: 15px auto;
-
-        padding: 14px 20px;
-
-        background: linear-gradient(
-            180deg,
-            #168365,
-            #00543c
-        );
-
-        color: white;
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        border-radius: 12px;
-
-        font-family: inherit;
-        font-size: 2.2vw;
-        font-weight: 600;
-
-        cursor: pointer;
-        flex-shrink: 0;
-
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-
-        transition: transform 0.2s ease,
-                    background 0.2s ease;
-    }
-
-    .view-map-btn:hover {
-        background: #1f8f5f;
-    }
-
-    .view-map-btn:active {
-        transform: scale(0.97);
-    }
+/* Pfau Hall map layout. Coordinates remain relative to the full 1582 × 2048 image. */
+#modal-box.map-mode {
+    width: 94vw;
+    max-width: 1400px;
+    max-height: 96vh;
+    padding: 1.5vh 2vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8vh;
+    overflow-y: auto;
+}
+#modal-box.map-mode #modal-title {
+    margin: 0;
+    font-size: 3.3vw;
+    flex-shrink: 0;
+}
+
+#modal-box.map-mode #modal-content:empty {
+    display: none;
+}
+
+#modal-box.map-mode #modal-image {
+    width: 100%;
+    max-height: 74vh;
+    object-fit: contain;
+    margin: 0;
+}
+
+#map-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8vh;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+/* Crop viewport only: x=8%–88%, y=34%–90%. Do not crop the source image. */
+.map-stage {
+    position: relative;
+    width: min(100%, 57.38vh);
+    aspect-ratio: 1265.6 / 1146.88;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.map-canvas {
+    position: absolute;
+    width: 125%;
+    left: -10%;
+    top: -60.7142857143%;
+}
+
+#campus-map-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#map-overlay, #map-marker-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 1.5vw;
+    height: 1.5vw;
+    min-width: 11px;
+    min-height: 11px;
+    padding: 0;
+    z-index: 2;
+    border-radius: 50%;
+    background: #ff6a00;
+    border: 2px solid white;
+    box-shadow: 0 1px 5px #0008;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.map-pin.you-are-here {
+    width: 2vw;
+    height: 2vw;
+    background: #dc2626;
+    pointer-events: none;
+    z-index: 10;
+    animation: originPulse 2s infinite;
+}
+
+@keyframes originPulse {
+    0%, 100% { box-shadow: 0 0 0 0 #dc262688; }
+    50% { box-shadow: 0 0 0 8px #dc262600; }
+}
+
+.map-label {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    padding: 0.25em 0.45em;
+    border-radius: 5px;
+    color: white;
+    background: #263238f2;
+    border: 1px solid #ffffffb0;
+    box-shadow: 0 1px 4px #0004;
+    font-size: clamp(9px, 1.25vw, 18px);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Connect offset names to their original location markers. */
+.map-label-leader {
+    position: absolute;
+    height: 1px;
+    background: #475569;
+    transform-origin: left center;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.map-pin.you-are-here + .map-label {
+    background: #dc2626;
+    z-index: 11;
+}
+
+.map-pin.active {
+    background: #166e56;
+    z-index: 12;
+}
+
+.map-pin.active + .map-label {
+    background: #166e56;
+    z-index: 13;
+}
+
+#map-view:has(.map-location-btn.active) .map-pin:not(.active):not(.you-are-here) {
+    opacity: .8;
+}
+
+.map-sidebar {
+    width: 100%;
+    background: #111827;
+    border-radius: 12px;
+    padding: 0.8vh 1vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6vh;
+}
+
+.map-sidebar h3 {
+    margin: 0;
+    font-size: 2.3vw;
+}
+
+#map-location-list {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 0.5vh 0.8vw;
+}
+
+.map-location-btn {
+    min-height: 4vh;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
+    padding: .45vh .5vw;
+    background: linear-gradient(180deg,#25856a,#105440);
+    color: white;
+    font-size: 1.9vw;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.15;
+}
+
+.map-location-btn.active {
+    background: #fa5903;
+}
+
+.map-selected-box {
+    padding: .6vh .5vw;
+    background: #ffffff08;
+    border-radius: 8px;
+}
+
+#map-selected-title {
+    font-size: 2.1vw;
+    margin: 0 0 .3vh;
+}
+
+#map-selected-text {
+    font-size: 1.85vw;
+    margin: 0;
+}
+
+#map-action-btn {
+    width: auto;
+    min-width: 45%;
+    height: 4.2vh;
+    font-size: 2vw;
+    margin: .7vh auto 0;
+    padding: 0 2vw;
+}
+
+#modal-box.map-mode #map-controls {
+    gap: 3vw;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+#modal-box.map-mode #map-controls .map-arrow-btn {
+    width: 7vw;
+    height: 7vw;
+    font-size: 4vw;
+}
+
+#modal-box.map-mode #map-controls .modal-close {
+    width: 21vw;
+    height: 4.8vh;
+    font-size: 2.2vw;
+}
+
+@media (prefers-reduced-motion: reduce) { .map-pin.you-are-here { animation: none; } }
+
+/* Student Services link */
+.view-map-btn {
+    display: block;
+    width: 75%;
+    min-height: 55px;
+    margin: 15px auto;
+
+    padding: 14px 20px;
+
+    background: linear-gradient(
+        180deg,
+        #168365,
+        #00543c
+    );
+
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+
+    font-family: inherit;
+    font-size: 2.2vw;
+    font-weight: 600;
+
+    cursor: pointer;
+    flex-shrink: 0;
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+
+    transition: transform 0.2s ease,
+                background 0.2s ease;
+}
+
+.view-map-btn:hover {
+    background: #1f8f5f;
+}
+
+.view-map-btn:active {
+    transform: scale(0.97);
+}
+
+/* Route stays above labels in the rare case where space is limited. */
+#map-marker-layer {
+    z-index: 1;
+}
+
+#map-overlay {
+    z-index: 2;
+    pointer-events: none;
+}
+

@@ -128,6 +128,18 @@ actionButtons.forEach(btn => {
             showProgram();
             programControls.classList.remove("hidden");
 
+        } else if (btn.dataset.faq) {
+            currentResource = 0;
+            currentResourcePage = 1;
+            currentModalMode = "faq";
+
+            modalBox.classList.add("resource-mode");
+
+            buildResourceJumpLinks();
+            showResource();
+
+            resourceControls.classList.remove("hidden");
+
         } else if (btn.dataset.announcements) {
             currentAnnouncement = 0;
             currentModalMode = "announcements";
@@ -269,6 +281,10 @@ function buildAnnouncementJumpLinks() {
 
 // Get the currently selected resource page
 function getActiveResources() {
+    if (currentModalMode === "faq") {
+        return FAQPages;
+    }
+
     return currentResourcePage === 1
         ? CampusResources
         : MoreResources;
@@ -347,9 +363,6 @@ const SCHOOL_ICONS = [
 
     // Health Sciences
     '<path d="M20 4a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-5 5 2 12 8 17 6-5 13-12 8-17z"/><path d="M3 12h5l2-4 4 8 2-4h5"/>',
-
-    // Culinary Arts and Hospitality
-    '<path d="M6 14a5 5 0 1 1 2-9 5 5 0 0 1 8 0 5 5 0 1 1 2 9v7H6zM6 17h12"/>',
 
     // Nursing
     '<path d="M4 3v7a5 5 0 0 0 10 0V3M9 15v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="11" r="3"/>',
@@ -475,7 +488,7 @@ programBack.addEventListener("click", () => {
    6. MAPS
    ========================================================= */
 const maps = [
-  { image: "assets/map_1.png", title: "Pfau Hall" },
+  { image: "assets/map_1.webp", title: "Pfau Hall" },
   { image: "assets/map_2.png", title: "Ogle Hall" }
 ];
 
@@ -593,7 +606,7 @@ function closeModal(reason = "manual") {
     // Prevent duplicate closure events
     if (modalOverlay.classList.contains("hidden")) return;
 
-    modalBox.classList.remove("program-mode", "resource-mode");
+    modalBox.classList.remove("program-mode", "resource-mode", "map-mode");
 
     // Reset navigation state
     currentFieldIndex = null;
@@ -677,22 +690,27 @@ function showResource() {
     );
 
     // Only show the button for mapped locations
-    if (mapLocation) {
+    if (currentModalMode === "resources" && mapLocation) {
         addViewMapButton(mapLocation.id);
     }
 
   renderMedia(resource, "resource");
   highlightActiveButton(resourceJumpLinks, currentResource);
 
-  window.analytics.logEvent("resource_view", {
-    index: currentResource,
-    label: resource.label || resource.title || "Unknown"
-  });
+    window.analytics.logEvent(
+        currentModalMode === "faq" ? "faq_view" : "resource_view",
+        {
+            index: currentResource,
+            label: resource.label || resource.title || "Unknown"
+        }
+    );
 }
 
   function showMap() {
     const mapView = document.getElementById("map-view");
     const isPfauHall = currentMap === 0;
+    modalBox.classList.add("map-mode");
+    resetMapSelection();
 
     modalTitle.textContent = maps[currentMap].title;
 
@@ -734,7 +752,10 @@ function navigateResource(direction) {
 
         showAnnouncement();
 
-    } else if (currentModalMode === "resources") {
+    } else if (
+        currentModalMode === "resources" ||
+        currentModalMode === "faq"
+    ) {
         const resources = getActiveResources();
 
         if (!resources.length) return;

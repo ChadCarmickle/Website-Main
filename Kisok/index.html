@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="maps.css">
 
   </head>
-<body onload="showProjectAlert()">
+<body>
 
   <!-- Full display -->
   <div class="app">
@@ -60,45 +60,23 @@
 <!-- BOTTOM: Buttons -->
 <div id="button-container">
 
-
-  <!-- *********************************
-       Announcements
-  ********************************** -->
-  <button 
-      class="action-btn"
-      data-announcements="true">
-    Announcements 
+    <button class="action-btn" data-resources="true">
+        Student<br>Services
     </button>
 
+    <button class="action-btn" data-map="true">
+        Map
+    </button>
 
-  <!-- *********************************
-      Campus Resources
-  ********************************** -->
-  <button 
-    class="action-btn"
-    data-resources="true">
-    Student <br> Services 
-  </button>
+    <button class="action-btn" data-programs="true">
+        Programs
+    </button>
 
-  <!-- *********************************
-       Map
-  ********************************** -->
-  <button 
-    class="action-btn"
-    data-map="true">
-    Map
-  </button>
+    <button class="action-btn" data-faq="true">
+        FAQ
+    </button>
 
-<!-- *********************************
-     Programs
-********************************** -->
-<button 
-  class="action-btn"
-  data-programs="true">
-  Programs
-</button>
-
-</div> <!-- End of button Container -->
+</div>
 
   </div> <!-- End of App div -->
 
@@ -119,7 +97,7 @@
       <div class="map-canvas">
 
           <img id="campus-map-image"
-              src="assets/map_1.png"
+              src="assets/map_1.webp"
               alt="Pfau Hall First Floor Map">
 
           <!-- Directional arrow overlay -->
@@ -149,7 +127,7 @@
 
         <button id="map-action-btn"
                 class="modal-close hidden">
-          Open Related Page
+          Click for more Info:
         </button>
       </div>
     </div>

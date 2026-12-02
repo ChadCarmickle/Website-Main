@@ -7,7 +7,7 @@
    ========================================================= */
 const SLIDE_INTERVAL_MS = 8000; // 8 seconds per slide. 
 const COURSES_PER_BATCH = 3; // Number of course images to show between event images
-const AUTO_RESUME_DELAY = 300000; // 5 minutes in milliseconds — used for both the slideshow idle countdown and resuming a paused video
+const AUTO_RESUME_DELAY = 180000; // 3 minutes in milliseconds — used for both the slideshow idle countdown and resuming a paused video
 
 
 const NEWS_BANNER = false; // Set to true to enable news alerts. 
@@ -23,49 +23,6 @@ const slideshowCountdownEl = document.getElementById("slideshow-idle-countdown")
 // How often a video plays. 
 //const VIDEO_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const VIDEO_INTERVAL_MS = 2 * 60 * 1000; // 30 seconds (testing)
-
-/* =========================================================
-   2. Announcements. 
-   ========================================================= */
-
-const Announcements = [
-
-    { 
-      label: "Register for Spring 2027",   
-      title: "Spring 2027 Key Registration Dates",
-      content: "📣 Spring registration opens - September 14, 2026 <br> <br> <strong>Spring One</strong> <br> Last day to register - January 10, 2027 <br> Classes start - January 11, 2027 <br> <br> <strong>Spring Two </strong><br> Last day to register - March 14, 2027 <br> Classes start - March 15, 2027",  
-      image: null,     
-      video: "videos/video_1.mp4",     
-      qr: null,        
-    },
-    { 
-      label: "Pay for Spring 2027 Classes", 
-      title: "Spring Payment Due Dates",
-      content: "Payment of tuition and fees for the <strong> Spring 2027 </strong>semester is due based on your <i><strong>earliest course start date.</i></strong> <br><br> • If your earliest course start date is March 15, 2027, payment is due <strong>Friday, January 8, 2027.</strong> <br>If your earliest course start date is on or after March 15, 2027, payment is due <strong> Friday, March 12, 2027.</strong>",
-      image: "assets/ProgramResources/Healthcare/HealthInformationTechnology.jpg",
-      video: null,
-      qr: null,
-    },
-    { 
-      label: "Library Hours", 
-      title: "Extended Library Hours",
-      content: "Attention students: Starting today, the library is open until 9 PM on weekdays.",
-      image: "assets/CampusResources/IvyTechLib.jpg",
-
-      
-      video: null,
-      qr: null,
-    },
-    {
-      label: "Parking", 
-      title: "Campus Parking Reminder",
-      content: "Main entrance to the Sellersburg campus is under construction. <br> Please use alternative entrance.",
-      image: null,
-      video: null,
-      qr: null,
-    },
-];
-
 
 /* =========================================================
    2. Campus Resources: 
@@ -135,7 +92,7 @@ const CampusResources = [
     content: "Financial aid is money to help pay for college or career school. <br><br> Financial aid includes: <br> • Scholarships <br> • Grants <br> • Loans <br> • Federal Work-Study <br><br> <strong> Hours of Operation </strong><br> Monday, Wednesday, Thursday: 8 am to 5 pm <br> Tuesday: 8 am to 6 pm <br>Friday: 9 am - 12 pm <br> <br> <strong> Contact Us</strong>  <br> Email: sellersburg-finaid@ivytech.edu <br> Phone: (812) 955-5820 <br> Location: Pfau Hall - A2",
     image: "assets/CampusResources/FinancialAid.jpg",
     video: null,
-    qr: "assets/QR-Codes/CampusResources/QR_FinancialAid.jpg",
+    qr: "",
   },
 {
     label: "More Resources",
@@ -163,6 +120,128 @@ const MoreResources = [
       video: null,
       qr: "assets/QR-Codes/CampusResources/QR_CareerLink.png",
     },  
+
+    {
+        label: "Dual Credit",
+        title: "Ivy Tech Dual Credit",
+        content: `
+            Get a head start on your college education!
+            Dual Credit allows high school students to earn
+            college credits while completing their high school education.
+            <br><br>
+
+            <strong>Benefits of Dual Credit:</strong><br>
+            • Earn college credits before graduation<br>
+            • Explore future career opportunities<br>
+            • Experience college-level coursework<br>
+            • Get a head start on your college degree<br><br>
+
+            <strong>Interested in Getting Started?</strong><br>
+            Speak with your high school counselor or
+            visit the Dual Credit office.<br><br>
+
+            <strong>Location:</strong> Pfau Hall - B105
+        `,
+        image: null,
+        video: null,
+        qr: null,
+    },
+    {
+        label: "Treehouse",
+        title: "Welcome to the Treehouse",
+        content: `
+            Looking for a comfortable place to study,
+            complete assignments, or work with classmates?
+            The Treehouse provides a welcoming environment
+            for students to focus and collaborate.
+            <br><br>
+
+            <strong>Make the Most of Your Time:</strong><br>
+            • Complete homework and assignments<br>
+            • Study between classes<br>
+            • Collaborate with classmates<br>
+            • Work on group projects<br>
+            • Prepare for upcoming exams<br><br>
+
+            <strong>Location:</strong> Pfau Hall - D104
+        `,
+        image: null,
+        video: null,
+        qr: null,
+    },
+    {
+        label: "Ivy Threads",
+        title: "Ivy Threads Boutique",
+        content: `
+            Dress with confidence for your next opportunity!
+            Ivy Threads helps students who need access to
+            professional clothing for career-related events.
+            <br><br>
+
+            <strong>Ivy Threads Can Help You Prepare For:</strong><br>
+            • Job interviews<br>
+            • Career fairs<br>
+            • Professional presentations<br>
+            • Networking events<br>
+            • Workplace opportunities<br><br>
+
+            Visit Ivy Threads to learn more about available
+            clothing and professional attire.<br><br>
+
+            <strong>Location:</strong> Pfau Hall - D105
+        `,
+        image: null,
+        video: null,
+        qr: null,
+    },
+    {
+        label: "Food Pantry",
+        title: "Ivy Market - Campus Food Pantry",
+        content: `
+            Everyone needs a little support sometimes.
+            Ivy Market helps students experiencing food
+            insecurity access food and additional resources.
+            <br><br>
+
+            <strong>Available Support:</strong><br>
+            • Access to food resources<br>
+            • Assistance with basic needs<br>
+            • Connections to additional student support<br><br>
+
+            If you are experiencing difficulties accessing
+            food, visit Ivy Market to learn how we can help.
+            <br><br>
+
+            <strong>Location:</strong> Pfau Hall - D103
+        `,
+        image: null,
+        video: null,
+        qr: null,
+    },
+    {
+        label: "Library",
+        title: "Ogle Learning Commons Library",
+        content: `
+            The Ogle Learning Commons Library provides
+            resources and academic support to help students
+            succeed throughout their college education.
+            <br><br>
+
+            <strong>Explore Our Library Resources:</strong><br>
+            • Books and academic research materials<br>
+            • Online databases and digital resources<br>
+            • Research assistance<br>
+            • Computer and technology access<br>
+            • Printing and scanning resources<br>
+            • Individual and group study opportunities<br><br>
+
+            <strong>Location:</strong> Pfau Hall - B106
+        `,
+        image: null,
+        video: null,
+        qr: null,
+    },
+
     {
         label: "Student Life",
         title: "Get Involved with Student Life",
@@ -246,6 +325,31 @@ const MoreResources = [
             1-833-648-5463 (Toll-Free)<br><br>
 
             IT support requests can also be submitted through MyIvy.
+        `,
+        image: "assets/CampusResources/TechSupport.jpg",
+        video: null,
+        qr: null,
+    },
+
+    {
+        label: "IvyLearn Help",
+        title: "Need Help with IvyLearn?",
+        content: `
+            IvyLearn is your online classroom for accessing
+            course materials and completing assignments.
+            <br><br>
+
+            <strong>Get Assistance With:</strong><br>
+            • Finding your courses<br>
+            • Submitting assignments<br>
+            • Checking grades and feedback<br>
+            • Navigating course materials<br>
+            • Accessing discussions and announcements<br>
+            • Troubleshooting technical issues<br><br>
+
+            <strong>Need Additional Help?</strong><br>
+            Contact the Ivy Tech IT Help Desk or visit
+            the Ogle Learning Commons.
         `,
         image: "assets/CampusResources/TechSupport.jpg",
         video: null,
@@ -365,6 +469,57 @@ const MoreResources = [
         qr: null,
     },
 ];
+
+/* =========================================================
+   FREQUENTLY ASKED QUESTIONS | FAQ
+   ========================================================= */
+
+const FAQPages = [
+    {
+        label: "Admissions",
+        title: "FAQ - Admissions",
+        content: `
+            <strong>How do I apply to Ivy Tech?</strong>
+            <br>Contact Admissions for assistance with applying.
+            <br><br>
+
+            <strong>Who can help me choose a program?</strong>
+            <br>Speak with Admissions or Academic Advising.
+        `,
+        image: null,
+        video: null,
+        qr: null
+    },
+    {
+        label: "IT Department",
+        title: "FAQ - IT Department",
+        content: `
+            <strong>Who can help with login issues?</strong>
+            <br>Contact the Ivy Tech IT Help Desk.
+            <br><br>
+
+            <strong>Where can I get IvyLearn assistance?</strong>
+            <br>Visit Student Services for technology
+            and learning support resources.
+        `,
+        image: null,
+        video: null,
+        qr: null
+    },
+    {
+        label: "HR",
+        title: "FAQ - Human Resources",
+        content: `
+            <strong>Where can I learn about employment?</strong>
+            <br>Contact Human Resources for information
+            about employment opportunities.
+        `,
+        image: null,
+        video: null,
+        qr: null
+    }
+];
+
 /* =========================================================
    4. PROGRAMS
    ========================================================= */
@@ -969,20 +1124,6 @@ const ProgramFields = [
         image: "assets/ProgramResources/Healthcare/TherapeuticMassage.jpg",
         video: null,
         qr: "assets/QR-Codes/Programs/Healthcare/QR_TherapeuticMassage.png",   
-      },
-    ]
-  },
-
-  {
-    label: "School of Culinary Arts and Hospitality Management",
-    programs: [
-      {
-        label: "Culinary Arts / Hospitality Administration & Events",
-        title: "Culinary Arts / Hospitality Administration & Events",
-        content: "  Discover the skills behind the largest private sector industry in the US. Career choices include events manager, caterer, pastry chef, and others.  <br><br> Associate Degrees (4): 4 semesters <br> Certificates (11): 2-3 semesters <br> Workforce Certification<br>",
-        image: "assets/ProgramResources/Culinary/CulinaryArts.jpg",
-        video: null,
-        qr: "assets/QR-Codes/Programs/Culinary/QR_CulinaryArts.png",   
       },
     ]
   },

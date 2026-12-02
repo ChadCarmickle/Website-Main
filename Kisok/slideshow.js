@@ -398,7 +398,7 @@ setInterval(playScheduledVideo, VIDEO_INTERVAL_MS);
 document.getElementById("next-slide").addEventListener("click", () => {
     window.analytics.logEvent("slideshow_next");
 
-    showSlideshowNotification("Viewing next slide", "next");
+    showSlideshowNotification("View next slide", "next");
 
     cancelActiveVideo();
     showNextSlide();
@@ -409,7 +409,7 @@ document.getElementById("next-slide").addEventListener("click", () => {
 document.getElementById("prev-slide").addEventListener("click", () => {
     window.analytics.logEvent("slideshow_prev");
 
-    showSlideshowNotification("Viewing previous slide", "previous");
+    showSlideshowNotification("View previous slide", "previous");
 
     cancelActiveVideo();
     showSlide(currentSlide - 1);
@@ -439,9 +439,7 @@ toggleBtn.addEventListener("click", () => {
     hideSlideshowCountdown(); // clears timer + hides countdown on manual resume
   } else {
       toggleBtn.childNodes[0].textContent = "► ";
-      showSlideshowNotification(
-      `Slideshow paused for ${AUTO_RESUME_DELAY / 60000} mins`
-      );
+      showSlideshowNotification("Paused");
     if (currentVideoEl) {
       currentVideoEl.pause(); // pause the video in place instead of removing/resetting it
     } else {

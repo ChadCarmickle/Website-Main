@@ -737,10 +737,6 @@ img[src*="assets/campusResource_ITProf.png"] {
     filter: brightness(1.15);
 }
 
-/* Final school spans both columns */
-#program-jump-links.school-grid button:last-child {
-    grid-column: 1 / -1;
-}
 
 /* Heading */
 .programs-heading {
@@ -891,5 +887,241 @@ img[src*="assets/campusResource_ITProf.png"] {
 
 /* Financial Aid - prevent head from being cropped */
 #modal-box.resource-mode #resource-image[src*="FinancialAid."] {
+    object-position: center top;
+}
+
+
+/* =========================================================
+   PROGRAMS - CONSISTENT DETAIL LAYOUT
+   ========================================================= */
+
+#modal-box.program-mode {
+    display: flex;
+    flex-direction: column;
+    padding: 2.5vh 3vw;
+    overflow: hidden;
+}
+
+#modal-box.program-mode #modal-title {
+    flex-shrink: 0;
+}
+
+#modal-box.program-mode #modal-content {
+    flex-shrink: 0;
+    font-size: 2vw;
+    line-height: 1.3;
+    max-height: 16vh;
+    overflow-y: auto;
+    margin-bottom: 1vh;
+}
+
+#program-controls {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#program-image,
+#program-video {
+    height: 24vh;
+    max-height: 24vh;
+    object-fit: contain;
+}
+
+#program-video-wrap {
+    min-height: 24vh;
+    flex-shrink: 0;
+}
+
+#program-video-wrap.empty {
+    min-height: 0;
+}
+
+#program-jump-links:not(.school-grid) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#program-jump-links:not(.school-grid) button {
+    width: 100%;
+    min-height: 4vh;
+    font-size: 1.7vw;
+    padding: 8px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+#program-jump-links.school-grid {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#program-controls .resource-arrow-row {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 1.5vh;
+}
+
+
+/* =========================================================
+   STUDENT SERVICES AND FAQ SPACING
+   ========================================================= */
+
+#modal-box.resource-mode {
+    height: auto;
+    min-height: 0;
+    max-height: 92vh;
+
+    padding: 2.5vh 3vw;
+    gap: 1.5vh;
+}
+
+#modal-box.resource-mode #modal-title {
+    margin: 0;
+    padding: 0;
+}
+
+#modal-box.resource-mode #modal-content {
+    flex: none;
+    display: block;
+
+    min-height: 0;
+    max-height: none;
+
+    font-size: 2.2vw;
+    line-height: 1.35;
+
+    margin: 0;
+    padding: 1vh 0;
+
+    overflow: visible;
+}
+
+#modal-box.resource-mode #resource-controls {
+    margin-top: 0;
+}
+
+#modal-box.resource-mode #resource-image,
+#modal-box.resource-mode #resource-video {
+    height: 24vh;
+    max-height: 24vh;
+}
+
+#modal-box.resource-mode .resource-jump-links {
+    margin-top: 1vh;
+    gap: 6px;
+}
+
+#modal-box.resource-mode .resource-arrow-row {
+    margin-top: 1.2vh;
+}
+
+/* =========================================================
+   COMPACT PROGRAMS LAYOUT
+   ========================================================= */
+
+#modal-box.program-mode {
+    width: 90vw;
+    height: auto;
+    min-height: 0;
+    max-height: 92vh;
+
+    padding: 2.5vh 3vw;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+
+    overflow-y: auto;
+}
+
+#modal-box.program-mode #modal-title {
+    min-height: 0;
+    margin: 0;
+}
+
+#modal-box.program-mode #modal-content {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+
+    font-size: 2.1vw;
+    line-height: 1.3;
+
+    margin: 0;
+    padding: 1vh 0;
+    overflow: visible;
+}
+
+#program-controls {
+    flex: none;
+    min-height: 0;
+}
+
+#program-video-wrap {
+    height: auto;
+    min-height: 0;
+}
+
+#program-image,
+#program-video {
+    width: 100%;
+    height: 22vh;
+    max-height: 22vh;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+/* Compact, equally sized program buttons */
+
+#program-jump-links:not(.school-grid) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 6px;
+    margin-top: 1vh;
+
+    overflow: visible;
+}
+
+#program-jump-links:not(.school-grid) button {
+    width: 100%;
+    min-height: 3.5vh;
+
+    padding: 6px;
+    font-size: 1.85vw;
+    line-height: 1.2;
+
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+/* Keep the bottom controls compact */
+
+#program-controls .resource-arrow-row {
+    margin-top: 1.2vh;
+    padding-top: 0;
+    gap: 1.5vw;
+}
+
+#program-controls .map-arrow-btn {
+    width: 7vw;
+    height: 7vw;
+    font-size: 4vw;
+}
+
+#program-controls .modal-close {
+    width: 18vw;
+    height: 5vh;
+    font-size: 2vw;
+}
+
+#modal-box.resource-mode #resource-image[src*="Admissions.png"] {
     object-position: center top;
 }
