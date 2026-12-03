@@ -102,14 +102,34 @@
 
           <!-- Directional arrow overlay -->
           <svg id="map-overlay"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none">
+              viewBox="0 0 1582 2048"
+              preserveAspectRatio="xMidYMid meet">
           </svg>
 
           <!-- Location markers -->
           <div id="map-marker-layer"></div>
 
       </div>
+  </div>
+
+  <!-- Touch-friendly map zoom controls -->
+  <div class="map-zoom-controls" role="group" aria-label="Map zoom">
+
+      <button type="button" id="map-zoom-out"
+          aria-label="Zoom out">−</button>
+
+      <span id="map-zoom-level"
+          aria-live="polite">100%</span>
+
+      <button type="button" id="map-zoom-in"
+          aria-label="Zoom in">+</button>
+
+      <button type="button" id="map-zoom-reset">
+          Reset view
+      </button>
+
+      <span class="map-zoom-hint">Drag to move</span>
+
   </div>
 
     <!-- Right-side location menu -->
@@ -257,7 +277,7 @@
   <script src="mapRouting.js" defer></script>
 
   <!-- Interactive campus map functionality -->
-  <script src="maps.js" defer></script>
+  <script src="maps.js?v=3" defer></script>
 
   <!-- Scripts for slideshow functionality -->
   <script src="slideshow.js" defer></script>

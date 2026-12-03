@@ -58,6 +58,12 @@
     height: auto;
 }
 
+#campus-map-image {
+    pointer-events: none;
+    -webkit-user-drag: none;
+    aspect-ratio: 1582 / 2048;
+}
+
 #map-overlay, #map-marker-layer {
     position: absolute;
     inset: 0;
@@ -275,3 +281,78 @@
     pointer-events: none;
 }
 
+/* Touch-friendly map zoom controls.
+   All three layers share the same viewport. */
+
+.map-stage {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.map-stage.map-zoomed {
+    touch-action: none;
+    cursor: grab;
+}
+
+.map-stage.map-dragging {
+    cursor: grabbing;
+}
+
+.map-zoom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(5px, .8vw, 12px);
+    width: 100%;
+    color: white;
+}
+
+.map-zoom-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    height: clamp(44px, 3.5vh, 60px);
+    padding: 0 .8em;
+
+    border: 1px solid #ffffff44;
+    border-radius: 9px;
+
+    background: linear-gradient(
+        180deg, #25856a, #105440
+    );
+
+    color: white;
+    font: 600 clamp(14px, 1.8vw, 22px)/1
+        "Segoe UI", Arial, sans-serif;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#map-zoom-in,
+#map-zoom-out {
+    font-size: clamp(24px, 3vw, 32px);
+    padding: 0 .5em;
+}
+
+.map-zoom-controls button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.map-zoom-controls button:active:not(:disabled) {
+    background: #0b4735;
+}
+
+#map-zoom-level {
+    min-width: 4ch;
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(14px, 1.8vw, 22px);
+}
+
+.map-zoom-hint {
+    color: #e2e8f0;
+    font-size: clamp(12px, 1.4vw, 17px);
+}

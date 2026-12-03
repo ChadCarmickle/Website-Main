@@ -1,7 +1,30 @@
 /* Pfau Hall interactive map — user-calibrated locations. */
-const ROUTE_STRAIGHTEN_TOLERANCE = 7;
 const ROUTE_COLOR = "#0066ff";
+const ROUTE_ANIMATION_MODE = "always"; // Set to "system" to honor reduced motion.
+console.info("[Map] Route renderer v3 loaded");
 const mapStage = document.querySelector(".map-stage");
+
+const mapCanvas = document.querySelector(".map-canvas");
+const mapViewEl = document.getElementById("map-view");
+
+const mapZoomIn = document.getElementById("map-zoom-in");
+const mapZoomOut = document.getElementById("map-zoom-out");
+const mapZoomReset = document.getElementById("map-zoom-reset");
+const mapZoomLevel = document.getElementById("map-zoom-level");
+
+const MAP_CROP = { x: .08, y: .34, width: .80, height: .56 };
+const MAP_MAX_ZOOM = 2.5;
+const MAP_AUTO_ZOOM = 1.85;
+
+const routeReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+let mapZoom = 1;
+let mapCenter = { x: .48, y: .62 };
+let routeAnimationTimer = 0;
+let mapDrag = null;
+let suppressMapClick = false;
 const MAP_LOCATIONS = [
   {
     "id": "reception",
@@ -119,119 +142,444 @@ function createMapPin(point, label, id, origin = false) {
     return {wrapper, pin};
 }
 
-/* Render in real image pixels so the arrows and strokes are not stretched. */
+/* Align shared corridor centerlines in the display layer only.
+   Destination pins, graph connections and pathfinding stay unchanged.
+   Values are provisional until checked against the original map artwork. */
+const DISPLAY_HALLWAY_POINTS = Object.fromEntries(
+    Object.entries(hallwayNodes).map(([id, point]) => [id, { x: point.x, y: point.y }])
+);
 
-function distanceToRouteSegment(point, start, end) {
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const lengthSquared = dx * dx + dy * dy;
-    if (!lengthSquared) return Math.hypot(point.x - start.x, point.y - start.y);
-    const t = Math.max(0, Math.min(1,
-        ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared
-    ));
-    return Math.hypot(point.x - start.x - t * dx, point.y - start.y - t * dy);
+function alignHallway(axis, ids, center = null) {
+    const points = ids.map(id => DISPLAY_HALLWAY_POINTS[id]);
+    const value = center ?? points.reduce((sum, p) => sum + p[axis], 0) / points.length;
+    points.forEach(p => { p[axis] = value; });
 }
 
-// Remove small calibration wiggles, but retain real corners and the final approach.
-function simplifyRoutePoints(points) {
-    if (points.length <= 2) return points;
-    let furthest = 0;
-    let maxDistance = 0;
-    for (let i = 1; i < points.length - 1; i++) {
-        const distance = distanceToRouteSegment(points[i], points[0], points[points.length - 1]);
-        if (distance > maxDistance) {
-            maxDistance = distance;
-            furthest = i;
-        }
-    }
-    if (maxDistance <= ROUTE_STRAIGHTEN_TOLERANCE) {
-        return [points[0], points[points.length - 1]];
-    }
-    const first = simplifyRoutePoints(points.slice(0, furthest + 1));
-    const second = simplifyRoutePoints(points.slice(furthest));
-    return [...first.slice(0, -1), ...second];
-}
+// Shared horizontal corridor centerlines.
+alignHallway("y", ["P7", "P6", "P48", "P36", "P5", "P44", "P25", "P15"], 58.8);
+alignHallway("y", ["P1", "P2", "P3", "P4", "P30"]);
+alignHallway("y", ["P16", "P19", "P20", "P39"]);
+alignHallway("y", ["P38", "P40"]);
+alignHallway("y", ["P45", "P46", "P47"]);
+alignHallway("y", ["P41", "P42"]);
+alignHallway("y", ["P32", "P35"]);
+
+// Shared vertical corridor centerlines. Diagonal edges are not flattened.
+alignHallway("x", ["P5", "P20", "P21", "P40", "P4", "P42", "P23", "P43"]);
+alignHallway("x", ["P1", "P10", "P11", "P12", "P24"]);
+alignHallway("x", ["P2", "P6"]);
+alignHallway("x", ["P3", "P22"]);
+alignHallway("x", ["P15", "P16", "P45"]);
+alignHallway("x", ["P25", "P26"]);
+alignHallway("x", ["P27", "P28"]);
+alignHallway("x", ["P30", "P31"]);
+alignHallway("x", ["P32", "P34"]);
+alignHallway("x", ["P33", "P35"]);
+alignHallway("x", ["P36", "P37"]);
+alignHallway("x", ["P38", "P39"]);
+alignHallway("x", ["P48", "P49"]);
 
 function getDisplayRoute(path) {
+    // Keep the exact start/end marker coordinates; preserve real hallway turns.
     const points = path.map(id => ({
-        x: hallwayNodes[id].x * MAP_WIDTH / 100,
-        y: hallwayNodes[id].y * MAP_HEIGHT / 100
+        x: DISPLAY_HALLWAY_POINTS[id].x * MAP_WIDTH / 100,
+        y: DISPLAY_HALLWAY_POINTS[id].y * MAP_HEIGHT / 100
     }));
-    if (points.length <= 3) return points;
-    // Keep the kiosk connection and the final calibrated entrance segment intact.
-    return [points[0], ...simplifyRoutePoints(points.slice(1, -1)), points[points.length - 1]];
+    return points.filter((p, i) => i === 0 ||
+        p.x !== points[i - 1].x || p.y !== points[i - 1].y);
 }
 
 /* =========================================================
    ROUTE RENDERING
    ========================================================= */
 
-// Convert fixed screen-pixel sizes into original map units.
+function stopRouteAnimation() {
+    clearInterval(routeAnimationTimer);
+    routeAnimationTimer = 0;
+}
+
 function renderVisibleRoute() {
+    stopRouteAnimation();
     mapOverlay.replaceChildren();
-    if (visibleRoutePoints.length < 2) return;
+
+    if (visibleRoutePoints.length < 2 || document.hidden) return;
 
     const width = mapOverlay.getBoundingClientRect().width;
+
     if (!width) return;
 
     const scale = MAP_WIDTH / width;
-    const points = visibleRoutePoints.map(p => `${p.x},${p.y}`).join(" ");
-    const motionPath = `M ${points.split(" ").join(" L ")}`;
+
+    const points = visibleRoutePoints
+        .map(p => `${p.x},${p.y}`)
+        .join(" ");
+
     const segments = [];
     let routeLength = 0;
 
     for (let i = 1; i < visibleRoutePoints.length; i++) {
         const a = visibleRoutePoints[i - 1];
         const b = visibleRoutePoints[i];
-        const length = Math.hypot(b.x - a.x, b.y - a.y);
-        if (length === 0) continue;
-        segments.push({ a, b, length, start: routeLength });
+
+        const length = Math.hypot(
+            b.x - a.x,
+            b.y - a.y
+        );
+
+        if (!length) continue;
+
+        segments.push({
+            a,
+            b,
+            length,
+            start: routeLength,
+            angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+        });
+
         routeLength += length;
     }
+
     if (!routeLength) return;
 
-    // Static arrows remain visible even if animation is unsupported.
-    const arrowShape = "-6,-5 7,0 -6,5 -3,0";
-    const staticArrows = [];
-    const arrowCount = Math.max(1, Math.floor(routeLength / (95 * scale)));
+    mapOverlay.setAttribute(
+        "viewBox", `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`
+    );
 
-    for (let i = 0; i < arrowCount; i++) {
-        const distance = routeLength * (i + 0.5) / arrowCount;
-        const segment = segments.find(s => distance <= s.start + s.length);
-        if (!segment) continue;
-        const { a, b, length, start } = segment;
-        const t = (distance - start) / length;
-        const x = a.x + (b.x - a.x) * t;
-        const y = a.y + (b.y - a.y) * t;
-        const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-        staticArrows.push(`<polygon points="${arrowShape}"
-            transform="translate(${x},${y}) rotate(${angle}) scale(${scale})"
-            fill="${ROUTE_COLOR}" stroke="white" stroke-width="1.5"/>`);
+    mapOverlay.innerHTML = `
+        <polyline points="${points}" fill="none"
+            stroke="white"
+            stroke-width="${13 * scale}"
+            stroke-linejoin="round"
+            stroke-linecap="round"/>
+
+        <polyline points="${points}" fill="none"
+            stroke="${ROUTE_COLOR}"
+            stroke-width="${9 * scale}"
+            stroke-linejoin="round"
+            stroke-linecap="round"/>`;
+
+    const margin = Math.min(
+        13 * scale, routeLength * .23
+    );
+
+    const travel = routeLength - 2 * margin;
+
+    const count = Math.max(
+        1, Math.floor(travel / (60 * scale))
+    );
+
+    const arrowSize = Math.min(
+        scale, routeLength / 25
+    );
+
+    const arrows = Array.from({ length: count }, () => {
+        const group = document.createElementNS(
+            "http://www.w3.org/2000/svg", "g"
+        );
+
+        group.setAttribute("class", "route-chevron");
+
+        group.innerHTML = `
+            <path d="M -6 0 H 2 M -2 -3 L 2 0 L -2 3"
+                fill="none"
+                stroke="white"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>`;
+
+        mapOverlay.appendChild(group);
+
+        return group;
+    });
+
+    function placeArrows(offset, moving) {
+        arrows.forEach((arrow, i) => {
+
+            const phase = ((i + .5) / count + offset) % 1;
+            const distance = margin + phase * travel;
+
+            const segment = segments.find(
+                s => distance <= s.start + s.length
+            ) || segments[segments.length - 1];
+
+            const t = Math.max(0, Math.min(
+                1,
+                (distance - segment.start) / segment.length
+            ));
+
+            const x = segment.a.x +
+                (segment.b.x - segment.a.x) * t;
+
+            const y = segment.a.y +
+                (segment.b.y - segment.a.y) * t;
+
+            arrow.setAttribute(
+                "transform",
+                `translate(${x},${y})
+                rotate(${segment.angle})
+                scale(${arrowSize})`
+            );
+
+            const fade = Math.min(
+                .15, 10 * scale / travel
+            );
+
+            arrow.setAttribute(
+                "opacity",
+                moving
+                    ? Math.min(1, phase / fade, (1 - phase) / fade)
+                    : 1
+            );
+        });
     }
 
-    const duration = Math.max(2, routeLength / (75 * scale));
-    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    mapOverlay.setAttribute("viewBox", `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`);
-    mapOverlay.innerHTML = `
-        <polyline points="${points}" fill="none" stroke="white"
-            stroke-width="${6 * scale}" stroke-linejoin="miter" stroke-miterlimit="2"/>
-        <polyline points="${points}" fill="none" stroke="${ROUTE_COLOR}"
-            stroke-width="${3 * scale}" stroke-linejoin="miter" stroke-miterlimit="2"
-            stroke-dasharray="${9 * scale} ${5 * scale}"/>
-        ${staticArrows.join("")}
-        ${animate ? `<g><polygon points="-10,-7 11,0 -10,7 -5,0"
-            transform="scale(${scale})" fill="#0045d9" stroke="white" stroke-width="2"/>
-            <animateMotion path="${motionPath}" dur="${duration}s"
-                repeatCount="indefinite" rotate="auto"/>
-        </g>` : ""}`;
+    placeArrows(0, false);
+
+    if (ROUTE_ANIMATION_MODE === "system" &&
+        routeReducedMotion.matches) return;
+
+    const startTime = performance.now();
+    const duration = Math.max(750, travel / (80 * scale) * 1000);
+
+    routeAnimationTimer = setInterval(() => {
+        if (
+            document.hidden ||
+            mapViewEl.classList.contains("hidden") ||
+            modalOverlay.classList.contains("hidden")
+        ) {
+            stopRouteAnimation();
+            return;
+        }
+
+        const elapsed = performance.now() - startTime;
+        placeArrows((elapsed % duration) / duration, true);
+    }, 33); // About 30 updates per second.
 }
 
 function drawRouteTo(location) {
     const path = findShortestPath(MAP_ORIGIN_ID, location.id);
-    visibleRoutePoints = path.length >= 2 ? getDisplayRoute(path) : [];
-    renderVisibleRoute();
+
+    visibleRoutePoints = path.length >= 2
+        ? getDisplayRoute(path)
+        : [];
+
+    if (visibleRoutePoints.length >= 2)
+        fitMapToRoute();
+    else
+        resetMapViewport();
+
     return visibleRoutePoints.length >= 2;
 }
+
+/* =========================================================
+   MAP ZOOM AND TOUCH PANNING
+   ========================================================= */
+
+function updateMapViewport(redraw = true) {
+    const cropWidth = MAP_CROP.width / mapZoom;
+    const cropHeight = MAP_CROP.height / mapZoom;
+
+    const clamp = (v, min, max) =>
+        Math.max(min, Math.min(max, v));
+
+    mapCenter.x = clamp(
+        mapCenter.x,
+        cropWidth / 2,
+        1 - cropWidth / 2
+    );
+
+    mapCenter.y = clamp(
+        mapCenter.y,
+        cropHeight / 2,
+        1 - cropHeight / 2
+    );
+
+    mapCanvas.style.width =
+        `${100 / cropWidth}%`;
+
+    mapCanvas.style.left =
+        `${(0.5 - mapCenter.x / cropWidth) * 100}%`;
+
+    mapCanvas.style.top =
+        `${(0.5 - mapCenter.y / cropHeight) * 100}%`;
+
+    mapZoomLevel.textContent =
+        `${Math.round(mapZoom * 100)}%`;
+
+    mapZoomIn.disabled =
+        mapZoom >= MAP_MAX_ZOOM - .001;
+
+    mapZoomOut.disabled =
+        mapZoom <= 1.001;
+
+    mapStage.classList.toggle(
+        "map-zoomed", mapZoom > 1.001
+    );
+
+    if (redraw) {
+        renderVisibleRoute();
+        scheduleMapLayout();
+    }
+} 
+
+function resetMapViewport() {
+    mapZoom = 1;
+
+    mapCenter = {
+        x: MAP_CROP.x + MAP_CROP.width / 2,
+        y: MAP_CROP.y + MAP_CROP.height / 2
+    };
+
+    updateMapViewport();
+}
+
+function fitMapToRoute() {
+    const xs = visibleRoutePoints.map(
+        p => p.x / MAP_WIDTH
+    );
+
+    const ys = visibleRoutePoints.map(
+        p => p.y / MAP_HEIGHT
+    );
+
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+
+    const fitX =
+        MAP_CROP.width / (maxX - minX + .18);
+
+    const fitY =
+        MAP_CROP.height / (maxY - minY + .13);
+
+    mapZoom = Math.max(
+        1, Math.min(MAP_AUTO_ZOOM, fitX, fitY)
+    );
+
+    mapCenter = {
+        x: (minX + maxX) / 2,
+        y: (minY + maxY) / 2
+    };
+
+    updateMapViewport();
+}
+
+function changeMapZoom(factor) {
+    mapZoom = Math.max(
+        1, Math.min(MAP_MAX_ZOOM, mapZoom * factor)
+    );
+
+    if (mapZoom <= 1.001)
+        resetMapViewport();
+    else
+        updateMapViewport();
+
+    resetModalTimer();
+}
+
+mapZoomIn.addEventListener("click", () =>
+    changeMapZoom(1.25)
+);
+
+mapZoomOut.addEventListener("click", () =>
+    changeMapZoom(1 / 1.25)
+);
+
+mapZoomReset.addEventListener("click", () => {
+    resetMapViewport();
+    resetModalTimer();
+});
+
+mapStage.addEventListener("pointerdown", event => {
+
+    if (
+        mapZoom <= 1.001 ||
+        !event.isPrimary ||
+        event.button !== 0
+    ) return;
+
+    suppressMapClick = false;
+
+    mapDrag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        center: { ...mapCenter },
+        moved: false
+    };
+});
+
+mapStage.addEventListener("pointermove", event => {
+
+    if (!mapDrag || event.pointerId !== mapDrag.id)
+        return;
+
+    const dx = event.clientX - mapDrag.x;
+    const dy = event.clientY - mapDrag.y;
+
+    if (!mapDrag.moved && Math.hypot(dx, dy) < 7)
+        return;
+
+    if (!mapDrag.moved) {
+        mapDrag.moved = true;
+
+        mapStage.setPointerCapture(event.pointerId);
+
+        mapStage.classList.add("map-dragging");
+    }
+
+    const width = mapStage.clientWidth;
+    const height = mapStage.clientHeight;
+
+    if (!width || !height) return;
+
+    mapCenter = {
+        x: mapDrag.center.x -
+            dx / width * MAP_CROP.width / mapZoom,
+
+        y: mapDrag.center.y -
+            dy / height * MAP_CROP.height / mapZoom
+    };
+
+    updateMapViewport(false);
+
+    resetModalTimer();
+});
+
+
+function finishMapDrag(event) {
+    if (!mapDrag || event.pointerId !== mapDrag.id)
+        return;
+
+    suppressMapClick = mapDrag.moved;
+
+    if (mapStage.hasPointerCapture(event.pointerId))
+        mapStage.releasePointerCapture(event.pointerId);
+
+    mapDrag = null;
+
+    mapStage.classList.remove("map-dragging");
+
+    scheduleMapLayout();
+}
+
+mapStage.addEventListener("pointerup", finishMapDrag);
+
+mapStage.addEventListener("pointercancel", finishMapDrag);
+
+mapStage.addEventListener("lostpointercapture", finishMapDrag);
+
+mapStage.addEventListener("click", event => {
+    if (!suppressMapClick) return;
+
+    suppressMapClick = false;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+}, true);
+
 
 /* =========================================================
    LABEL PLACEMENT
@@ -279,12 +627,29 @@ function positionMapLabels() {
     const priority = label => label.previousElementSibling.matches(".active, .you-are-here") ? 0 : 1;
     labels.sort((a, b) => priority(a) - priority(b));
 
+
     for (const label of labels) {
         const pin = label.previousElementSibling.getBoundingClientRect();
         const px = (pin.left + pin.right) / 2;
         const py = (pin.top + pin.bottom) / 2;
+
+        const leader = label.nextElementSibling;
+
+        const onScreen =
+            px >= stage.left &&
+            px <= stage.right &&
+            py >= stage.top &&
+            py <= stage.bottom;
+
+        label.style.visibility = onScreen ? "" : "hidden";
+        leader.style.visibility = onScreen ? "" : "hidden";
+
+        if (!onScreen) continue;
+
         const w = label.offsetWidth;
         const h = label.offsetHeight;
+
+
         const gap = Math.max(pin.width, pin.height) / 2 + 5;
         const minX = stage.left + w / 2 + 4;
         const maxX = stage.right - w / 2 - 4;
@@ -336,7 +701,6 @@ function positionMapLabels() {
         label.style.top = `${(best.y - canvas.top) / canvas.height * 100}%`;
 
         // A subtle leader keeps displaced names associated with their pins.
-        const leader = label.nextElementSibling;
         const dx = best.x - px;
         const dy = best.y - py;
         leader.style.left = `${(px - canvas.left) / canvas.width * 100}%`;
@@ -377,19 +741,24 @@ function setActiveLocation(location) {
     window.analytics.logEvent("map_view", {label: location.label, title: "Pfau Hall"});
     resetModalTimer();
 }
-
 function resetMapSelection() {
     document.getElementById("map-view").classList.remove("route-active");
+
     selectedMapLocation = null;
     visibleRoutePoints = [];
-    mapOverlay.replaceChildren();
-    scheduleMapLayout();
+
+    resetMapViewport();
+
     document.querySelectorAll(".map-location-btn, .map-pin:not(.you-are-here)").forEach(el => {
         el.classList.remove("active");
-        if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", "false");
+
+        if (el.tagName === "BUTTON")
+            el.setAttribute("aria-pressed", "false");
     });
+
     mapSelectedTitle.textContent = "Select a location";
     mapSelectedText.textContent = "Choose a destination below the map.";
+
     mapActionBtn.classList.add("hidden");
     mapActionBtn.onclick = null;
 }
@@ -462,8 +831,27 @@ function openStudentServiceFromMap(resourceLabel) {
 initializeInteractiveMap();
 
 // Recalculate labels and screen-sized arrows when the map becomes visible or resizes.
+let lastRouteWidth = 0;
 const mapLayoutObserver = new ResizeObserver(() => {
-    renderVisibleRoute();
+    const width = mapOverlay.getBoundingClientRect().width;
+    if (Math.abs(width - lastRouteWidth) > 0.5) {
+        lastRouteWidth = width;
+        renderVisibleRoute();
+    }
     scheduleMapLayout();
 });
 mapLayoutObserver.observe(mapStage);
+
+document.addEventListener(
+    "visibilitychange", renderVisibleRoute
+);
+
+if (routeReducedMotion.addEventListener) {
+    routeReducedMotion.addEventListener(
+        "change", renderVisibleRoute
+    );
+} else if (routeReducedMotion.addListener) {
+    routeReducedMotion.addListener(
+        renderVisibleRoute
+    );
+}
